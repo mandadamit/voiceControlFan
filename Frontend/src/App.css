@@ -1,0 +1,36 @@
+.container {
+  text-align: center;
+  margin-top: 50px;
+}
+
+.fan {
+  width: 150px;
+  height: 150px;
+  margin: 30px auto;
+  position: relative;
+  animation: spin linear infinite;
+}
+
+@keyframes spin {
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.blade {
+  width: 20px;
+  height: 70px;
+  background: #333;
+  position: absolute;
+  top: 40px;
+  left: 65px;
+  border-radius: 10px;
+}
+
+.blade:nth-child(2) {
+  transform: rotate(120deg);
+}
+
+.blade:nth-child(3) {
+  transform: rotate(240deg);
+}
