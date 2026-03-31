@@ -28,33 +28,44 @@ function App() {
     fetch("http://127.0.0.1:8000/fan/off", { method: "POST" }).then(fetchStatus);
   };
 
-  // 🔥 Speed → animation duration (lower = faster)
   const getSpeed = () => {
     if (fan.status === "OFF") return "0s";
-    return `${6 - fan.speed}s`; // speed 5 = fastest
+    return `${6 - fan.speed}s`;
   };
 
   return (
-    <div className="container">
-      <h1>🌀 Smart Fan</h1>
+    <div className="app">
+      <div className="card">
+        <h1 className="title">🌀 Smart Fan</h1>
 
-      <div
-        className="fan"
-        style={{
-          animationDuration: getSpeed(),
-          animationPlayState: fan.status === "OFF" ? "paused" : "running"
-        }}
-      >
-        <div className="blade"></div>
-        <div className="blade"></div>
-        <div className="blade"></div>
+        <div
+          className="fan"
+          style={{
+            animationDuration: getSpeed(),
+            animationPlayState: fan.status === "OFF" ? "paused" : "running"
+          }}
+        >
+          <div className="blade"></div>
+          <div className="blade"></div>
+          <div className="blade"></div>
+        </div>
+
+        <div className="info">
+          <h2>
+            Status: <span className={fan.status === "ON" ? "on" : "off"}>{fan.status}</span>
+          </h2>
+          <h3>Speed: {fan.speed}</h3>
+        </div>
+
+        <div className="buttons">
+          <button className="btn on-btn" onClick={turnOn}>
+            Turn ON
+          </button>
+          <button className="btn off-btn" onClick={turnOff}>
+            Turn OFF
+          </button>
+        </div>
       </div>
-
-      <h2>Status: {fan.status}</h2>
-      <h3>Speed: {fan.speed}</h3>
-
-      <button onClick={turnOn}>ON</button>
-      <button onClick={turnOff}>OFF</button>
     </div>
   );
 }

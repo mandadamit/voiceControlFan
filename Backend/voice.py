@@ -1,74 +1,70 @@
 import speech_recognition as sr
 import requests
-from word2number import w2n
+from ai_brain import detect_intent
 
 API = "http://127.0.0.1:8000"
 
 r = sr.Recognizer()
-fix_map = {
-    "for": "four",
-    "to": "two",
-    "too": "two",
-    "won": "one",
-    "do": "two",
-    "tree": "three",
-    "tin": "three",
-    "two": "two",
-}
-while True: 
+
+fan_speed = 1
+fan_on = False
+
+while True:
     with sr.Microphone() as source:
         print("Listening...")
-        r.adjust_for_ambient_noise(source, duration=1)
-        audio = r.listen(source, timeout=5, phrase_time_limit=4)
+        audio = r.listen(source)
 
-    try: 
+    try:
         command = r.recognize_google(audio).lower()
         print("You said:", command)
 
-        if "fan on" in command or "turn on" in command or "on" in command:
-            print("Calling FAN ON API...")
+        result = detect_intent(command)
+        print("AI Decision:", result)
+
+        action = result.get("action")
+
+        if action == "ON":
             response = requests.post(f"{API}/fan/on")
+            fan_on = True
+            fan_speed = 1
             print(response.json())
-        
-        elif "fan off" in command or "turn off" in command or "off" in command:
-            print("Calling FAN OFF API...")
+
+        elif action == "OFF":
             response = requests.post(f"{API}/fan/off")
+            fan_on = False
+            fan_speed = 0
             print(response.json())
-        
-        elif "speed" in command:
-            try:
-                words = command.split()
 
-                # number detect
-                speed = None
-                for w in words:
-                    if w.isdigit():
-                        speed = int(w)
-                        break
-
-                # agar digit nahi mila → word check
-                if speed is None:
-                    num_words = {
-                        "one": 1, "two": 2, "three": 3,
-                        "four": 4, "five": 5
-                    }
-
-                    for w in words:
-                        if w in num_words:
-                            speed = num_words[w]
-                            break
-
-                if speed is None:
-                    print(" बोलो clearly: speed 1 to 5")
-                    continue
-
-                print("Detected Speed:", speed)
-
-                response = requests.post(f"{API}/fan/speed/{speed}")
+        elif action == "SPEED_UP":
+            if fan_on:
+                fan_speed = min(fan_speed + 1, 5)
+                response = requests.post(f"{API}/fan/speed/{fan_speed}")
                 print(response.json())
+            else:
+                print("Fan is OFF, turn it ON first")
 
-            except Exception as e:
-                print("Error:", e)
+        elif action == "SLOW_DOWN":
+            if fan_on:
+                fan_speed = max(fan_speed - 1, 1)
+                response = requests.post(f"{API}/fan/speed/{fan_speed}")
+                print(response.json())
+            else:
+                print("Fan is OFF")
+
+        elif action == "SET_SPEED":
+            if fan_on:
+                speed = result.get("value", 1)
+                if 0 <= speed <= 5:
+                    fan_speed = speed
+                    response = requests.post(f"{API}/fan/speed/{speed}")
+                    print(response.json())
+                else:
+                    print("Speed must be between 0–5")
+            else:
+                print("Fan is OFF")
+
+        else:
+            print("Didn't understand the command")
 
     except Exception as e:
         print("Error:", e)
